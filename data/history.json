@@ -1,0 +1,59 @@
+[
+  {
+    "id": "d4346920-fa57-4081-b026-41fba51d7955",
+    "input": {
+      "episodes": 24,
+      "episodeLength": 45,
+      "hoursPerDay": 3,
+      "startDate": "2026-12-11"
+    },
+    "result": {
+      "totalMinutes": 1080,
+      "hours": 18,
+      "minutes": 0,
+      "days": 6,
+      "finishDate": "2026-12-16",
+      "category": "week"
+    },
+    "createdAt": "2026-12-11T00:30:06.248Z",
+    "seed": true,
+    "studentName": "Tabynbay Nurdaulet",
+    "studentId": "253551"
+  },
+  {
+    "id": "3fafbe70-49f7-42d3-a3b2-a94e82031cf2",
+    "input": {
+      "episodes": 24,
+      "episodeLength": 45,
+      "hoursPerDay": 3,
+      "startDate": "2026-12-12"
+    },
+    "result": {
+      "totalMinutes": 1080,
+      "hours": 18,
+      "minutes": 0,
+      "days": 6,
+      "finishDate": "2026-12-17",
+      "category": "week"
+    },
+    "createdAt": "2026-12-12T16:45:37.401Z"
+  },
+  {
+    "id": "c9ca6165-9654-46ef-8c39-4766311d84f8",
+    "input": {
+      "episodes": 24,
+      "episodeLength": 45,
+      "hoursPerDay": 3,
+      "startDate": "2026-12-12"
+    },
+    "result": {
+      "totalMinutes": 1080,
+      "hours": 18,
+      "minutes": 0,
+      "days": 6,
+      "finishDate": "2026-12-17",
+      "category": "week"
+    },
+    "createdAt": "2026-12-12T16:53:25.916Z"
+  }
+]
