@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchFlow — Binge Time Calculator</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="logo" href="/">Watch<span>Flow</span></a>
+            <div class="nav-links"><a href="/">Calculator</a><a href="/history">History</a><a href="/about">About</a></div>
+        </nav>
+    </header>
+    <main>
+        <section class="hero">
+            <span class="subtitle">MOVIE &amp; TV WATCHLIST / 07</span>
+            <h1>Make time for<br>your next <em>series.</em></h1>
+            <p>Plan your viewing schedule and find out exactly when you can finish.</p>
+        </section>
+        <div class="layout">
+            <section class="panel calculator">
+                <span class="subtitle">01 / CALCULATOR</span>
+                <h2>Plan your watch time</h2>
+                {{errors}}
+                <form action="/calculate" method="POST">
+                    <div><label for="episodes">Number of episodes</label><input type="number" id="episodes" name="episodes" min="1" max="10000" step="1" value="{{episodes}}" placeholder="24" required></div>
+                    <div><label for="episodeLength">Episode length (minutes)</label><input type="number" id="episodeLength" name="episodeLength" min="1" max="600" step="1" value="{{episodeLength}}" placeholder="45" required></div>
+                    <div><label for="hoursPerDay">Hours available per day</label><input type="number" id="hoursPerDay" name="hoursPerDay" min="0.5" max="24" step="any" value="{{hoursPerDay}}" placeholder="3" required></div>
+                    <div><label for="startDate">Start date</label><input type="date" id="startDate" name="startDate" min="1900-01-01" max="9400-12-31" value="{{startDate}}" required></div>
+                    <button type="submit">Calculate watch time <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+            <aside class="panel guide">
+                <span class="subtitle">02 / WATCH GUIDE</span>
+                <h2>Find your pace.</h2>
+                <p>Every series fits into one of three viewing categories.</p>
+                <div class="guide-row"><span class="category weekend">Weekend</span><span>1–2 days</span></div>
+                <div class="guide-row"><span class="category week">Week</span><span>3–7 days</span></div>
+                <div class="guide-row"><span class="category long-run">Long run</span><span>8+ days</span></div>
+                <hr><p>Your successful calculations are automatically saved to your history.</p><a href="/history">View calculation history →</a>
+            </aside>
+        </div>
+    </main>
+    <footer>{{studentName}} | {{studentId}}<br>Web Technologies 2 · Assignment 1 · Variant 7</footer>
+</body>
+</html>
