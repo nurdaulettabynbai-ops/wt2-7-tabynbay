@@ -1,0 +1,33 @@
+<%- include("../partials/header") %>
+<div class="page-heading">
+    <div><span class="kicker">YOUR COLLECTION</span><h1>Watchlist</h1><p>Find, organize and track movies and series.</p></div>
+    <a class="button" href="/shows/new">+ Add a show</a>
+</div>
+<% if (flash) { %><div class="notice" role="status"><%= flash %></div><% } %>
+<form class="panel filters" method="get" action="/shows">
+    <div class="search-field"><label for="q">Search</label><input id="q" name="q" type="search" maxlength="200" value="<%= options.q %>" placeholder="Title, genre, status…"></div>
+    <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option><% for (const status of statuses) { %><option value="<%= status %>" <%= options.status === status ? "selected" : "" %>><%= status %></option><% } %></select></div>
+    <div><label for="type">Type</label><select id="type" name="type"><option value="">All types</option><% for (const type of types) { %><option value="<%= type %>" <%= options.type === type ? "selected" : "" %>><%= type %></option><% } %></select></div>
+    <div><label for="sort">Sort by</label><select id="sort" name="sort"><% for (const field of ["title", "year", "rating", "createdAt"]) { %><option value="<%= field %>" <%= options.sort === field ? "selected" : "" %>><%= field === "createdAt" ? "Date added" : field %></option><% } %></select></div>
+    <div><label for="order">Order</label><select id="order" name="order"><option value="asc" <%= options.order === "asc" ? "selected" : "" %>>Ascending</option><option value="desc" <%= options.order === "desc" ? "selected" : "" %>>Descending</option></select></div>
+    <input type="hidden" name="limit" value="<%= options.limit %>">
+    <div class="filter-actions"><button type="submit">Apply</button><a href="/shows">Reset</a></div>
+</form>
+<div class="list-heading"><strong><%= total %> <%= total === 1 ? "title" : "titles" %></strong><span>Page <%= options.page %> of <%= pages %></span></div>
+<% if (!items.length) { %><div class="panel empty"><h2>No shows found</h2><p>Try changing the search filters or add a title.</p><a class="button secondary" href="/shows">Clear filters</a></div><% } %>
+<div class="show-grid">
+    <% for (const item of items) { %>
+    <article class="show-card">
+        <div class="card-head"><span class="status <%= item.status %>"><%= item.status %></span><span class="rating"><%= item.rating == null ? "Not rated" : "★ " + item.rating + "/10" %></span></div>
+        <div><p class="meta"><%= item.type %> · <%= item.year %></p><h2><a href="/shows/<%= item.id %>"><%= item.title %></a></h2></div>
+        <div class="tags"><% for (const genre of item.genres) { %><span><%= genre %></span><% } %></div>
+        <div class="card-actions"><a href="/shows/<%= item.id %>">Details →</a><a href="/shows/<%= item.id %>/edit">Edit</a></div>
+    </article>
+    <% } %>
+</div>
+<nav class="pagination" aria-label="Pagination">
+    <% if (options.page > 1) { %><a class="button secondary" href="<%= pageLink(options.page - 1) %>">← Previous</a><% } else { %><span class="disabled">← Previous</span><% } %>
+    <span><%= options.page %> / <%= pages %></span>
+    <% if (options.page < pages) { %><a class="button secondary" href="<%= pageLink(options.page + 1) %>">Next →</a><% } else { %><span class="disabled">Next →</span><% } %>
+</nav>
+<%- include("../partials/footer") %>

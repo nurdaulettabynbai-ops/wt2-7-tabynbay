@@ -1,0 +1,154 @@
+[
+  {
+    "id": "6586c112-e609-4931-832b-bf80481c8b69",
+    "title": "Interstellar",
+    "type": "movie",
+    "year": 2014,
+    "genres": [
+      "Science fiction",
+      "Drama"
+    ],
+    "status": "done",
+    "rating": 9.5,
+    "createdAt": "2026-12-10T12:00:00.000Z",
+    "updatedAt": "2026-12-10T12:00:00.000Z"
+  },
+  {
+    "id": "4750119d-aa8a-4e99-a45a-e24c1f63287c",
+    "title": "The Dark Knight",
+    "type": "movie",
+    "year": 2008,
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "status": "done",
+    "rating": 9,
+    "createdAt": "2026-12-11T12:00:00.000Z",
+    "updatedAt": "2026-12-11T12:00:00.000Z"
+  },
+  {
+    "id": "30a3acff-87b5-4993-8f9a-aa86bd793407",
+    "title": "Inception",
+    "type": "movie",
+    "year": 2010,
+    "genres": [
+      "Science fiction",
+      "Thriller"
+    ],
+    "status": "plan",
+    "rating": null,
+    "createdAt": "2026-12-12T12:00:00.000Z",
+    "updatedAt": "2026-12-12T12:00:00.000Z"
+  },
+  {
+    "id": "4f0d22d8-dfe1-4115-810d-c0861a24cea5",
+    "title": "Stranger Things",
+    "type": "series",
+    "year": 2016,
+    "genres": [
+      "Science fiction",
+      "Mystery"
+    ],
+    "status": "watching",
+    "rating": 8.5,
+    "createdAt": "2026-12-13T12:00:00.000Z",
+    "updatedAt": "2026-12-13T12:00:00.000Z"
+  },
+  {
+    "id": "ae8fe03b-6c31-4db4-851a-b13ca05b5ac9",
+    "title": "Breaking Bad",
+    "type": "series",
+    "year": 2008,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "status": "done",
+    "rating": 9.8,
+    "createdAt": "2026-12-14T12:00:00.000Z",
+    "updatedAt": "2026-12-14T12:00:00.000Z"
+  },
+  {
+    "id": "38001429-6083-46b8-844d-9eae215d64c7",
+    "title": "The Bear",
+    "type": "series",
+    "year": 2022,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "status": "watching",
+    "rating": 8,
+    "createdAt": "2026-12-15T12:00:00.000Z",
+    "updatedAt": "2026-12-15T12:00:00.000Z"
+  },
+  {
+    "id": "ca22b1ac-4169-4021-ae71-617d23eeb1cc",
+    "title": "Dune: Part Two",
+    "type": "movie",
+    "year": 2024,
+    "genres": [
+      "Science fiction",
+      "Adventure"
+    ],
+    "status": "plan",
+    "rating": null,
+    "createdAt": "2026-12-16T12:00:00.000Z",
+    "updatedAt": "2026-12-16T12:00:00.000Z"
+  },
+  {
+    "id": "e411b43b-b1fd-45f3-a94e-ba9733bb0386",
+    "title": "The Queen's Gambit",
+    "type": "series",
+    "year": 2020,
+    "genres": [
+      "Drama"
+    ],
+    "status": "done",
+    "rating": 8.8,
+    "createdAt": "2026-12-17T12:00:00.000Z",
+    "updatedAt": "2026-12-17T12:00:00.000Z"
+  },
+  {
+    "id": "ca4e0302-7232-4f86-a8e4-60c03f1597d5",
+    "title": "The Witcher",
+    "type": "series",
+    "year": 2019,
+    "genres": [
+      "Fantasy",
+      "Action"
+    ],
+    "status": "dropped",
+    "rating": 6,
+    "createdAt": "2026-12-18T12:00:00.000Z",
+    "updatedAt": "2026-12-18T12:00:00.000Z"
+  },
+  {
+    "id": "5183eee3-163c-4c2e-9632-aaafb5f29875",
+    "title": "Tabynbay Nurdaulet — Student Film",
+    "type": "movie",
+    "year": 2026,
+    "genres": [
+      "Documentary"
+    ],
+    "status": "plan",
+    "rating": null,
+    "createdAt": "2026-12-18T12:00:00.000Z",
+    "updatedAt": "2026-12-18T12:00:00.000Z"
+  },
+  {
+    "id": "72944d54-a048-4dd0-a492-84e6c7bf8429",
+    "title": "Avatar",
+    "type": "movie",
+    "year": 2009,
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "status": "plan",
+    "rating": 9,
+    "createdAt": "2026-12-21T12:16:17.481Z",
+    "updatedAt": "2026-12-21T12:16:17.481Z"
+  }
+]

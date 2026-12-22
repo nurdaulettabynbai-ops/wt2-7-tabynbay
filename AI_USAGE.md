@@ -1,21 +1,10 @@
-# AI Usage
+# AI Usage — Assignment 2
 
-Student: Tabynbay Nurdaulet
-Assignment: 1
-Variant: 7 - Movie and TV Watchlist
+Student: Tabynbay Nurdaulet (SE-2521)
+Variant: 7 — Movie and TV Watchlist
 
-## AI Tool
+ChatGPT (OpenAI) interpreted the assignment brief, extended the A1 source archive into an Express 5 and EJS MVC application, generated and checked the CRUD implementation, middleware, validation, storage, automated tests and documentation.
 
-ChatGPT (OpenAI)
+Student contributions: complete this section truthfully after your own run, changes, tests, screenshots and Git work. Review the implementation and practise the defense walkthrough. Do not claim actions you did not perform.
 
-## AI Assistance
-
-ChatGPT assisted with project structure, code generation,
-debugging, automated tests and documentation.
-
-## Student Contributions
-
-I configured the development environment, ran the application,
-tested API endpoints using Postman, executed automated tests,
-updated my student information and added screenshots
-to the documentation.
+The existing Assignment 1 AI usage statement remains in the A1 commit history.

@@ -1,0 +1,20 @@
+<%- include("../partials/header") %>
+<a class="back" href="/shows">← Watchlist</a>
+<div class="page-heading"><div><h1><%= title %></h1><p>Enter the details of a movie or series.</p></div></div>
+<section class="panel form-panel">
+    <% if (message) { %><div class="error-box" role="alert"><strong><%= message %></strong></div><% } %>
+    <form method="post" action="<%= action %>" class="entry-form">
+        <div class="full">
+            <label for="title">Title</label>
+            <input id="title" name="title" value="<%= values.title %>" minlength="2" maxlength="200" required aria-invalid="<%= !!errors.title %>">
+            <% if (errors.title) { %><small class="field-error"><%= errors.title %></small><% } %>
+        </div>
+        <div><label for="type">Type</label><select id="type" name="type" required aria-invalid="<%= !!errors.type %>"><option value="">Select type</option><% if (values.type && !types.includes(values.type)) { %><option value="<%= values.type %>" selected><%= values.type %> (invalid)</option><% } %><% for (const type of types) { %><option value="<%= type %>" <%= values.type === type ? "selected" : "" %>><%= type %></option><% } %></select><% if(errors.type) { %><small class="field-error"><%= errors.type %></small><% } %></div>
+        <div><label for="year">Release year</label><input type="number" id="year" name="year" value="<%= values.year %>" min="1888" max="<%= maxYear %>" step="1" required aria-invalid="<%= !!errors.year %>"><% if(errors.year) { %><small class="field-error"><%= errors.year %></small><% } %></div>
+        <div class="full"><label for="genres">Genres</label><input id="genres" name="genres" value="<%= values.genres %>" placeholder="Drama, Mystery" maxlength="518" required pattern=".*[^,\s].*" aria-invalid="<%= !!errors.genres %>"><small>Separate 1–10 genres with commas (50 characters each).</small><% if(errors.genres) { %><small class="field-error"><%= errors.genres %></small><% } %></div>
+        <div><label for="status">Status</label><select id="status" name="status" required aria-invalid="<%= !!errors.status %>"><option value="">Select status</option><% if (values.status && !statuses.includes(values.status)) { %><option value="<%= values.status %>" selected><%= values.status %> (invalid)</option><% } %><% for (const status of statuses) { %><option value="<%= status %>" <%= values.status === status ? "selected" : "" %>><%= status %></option><% } %></select><% if(errors.status) { %><small class="field-error"><%= errors.status %></small><% } %></div>
+        <div><label for="rating">Rating (optional)</label><input id="rating" name="rating" type="number" step="any" min="1" max="10" value="<%= values.rating %>" placeholder="1–10" aria-invalid="<%= !!errors.rating %>"><% if(errors.rating) { %><small class="field-error"><%= errors.rating %></small><% } %></div>
+        <div class="actions full"><button type="submit">Save show</button><a class="button secondary" href="/shows">Cancel</a></div>
+    </form>
+</section>
+<%- include("../partials/footer") %>
