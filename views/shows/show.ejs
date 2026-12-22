@@ -1,0 +1,18 @@
+<%- include("../partials/header") %>
+<a class="back" href="/shows">← Watchlist</a>
+<div class="page-heading"><div><span class="kicker"><%= item.type %> · <%= item.year %></span><h1><%= item.title %></h1></div><a class="button" href="/shows/<%= item.id %>/edit">Edit show</a></div>
+<% if (flash) { %><div class="notice" role="status"><%= flash %></div><% } %>
+<section class="panel details-panel">
+    <div class="card-head"><span class="status <%= item.status %>"><%= item.status %></span><span class="rating"><%= item.rating == null ? "Not rated" : "★ " + item.rating + "/10" %></span></div>
+    <dl>
+        <div><dt>Title</dt><dd><%= item.title %></dd></div>
+        <div><dt>Type</dt><dd><%= item.type %></dd></div>
+        <div><dt>Release year</dt><dd><%= item.year %></dd></div>
+        <div><dt>Genres</dt><dd><%= item.genres.join(", ") %></dd></div>
+        <div><dt>Created</dt><dd><%= item.createdAt.slice(0, 10) %></dd></div>
+        <div><dt>Updated</dt><dd><%= item.updatedAt.slice(0, 10) %></dd></div>
+        <div><dt>ID</dt><dd class="mono"><%= item.id %></dd></div>
+    </dl>
+    <form method="post" action="/shows/<%= item.id %>/delete" data-confirm="Remove this show from your watchlist?"><button class="danger" type="submit">Delete show</button></form>
+</section>
+<%- include("../partials/footer") %>

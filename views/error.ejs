@@ -1,0 +1,9 @@
+<%- include("partials/header") %>
+<section class="panel error-page">
+    <span class="error-number"><%= status %></span>
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <% if (Object.keys(errors).length) { %><ul><% for (const [field, error] of Object.entries(errors)) { %><li><%= field %>: <%= error %></li><% } %></ul><% } %>
+    <div class="actions"><a class="button" href="/shows">Back to watchlist</a><a class="button secondary" href="/">Home</a></div>
+</section>
+<%- include("partials/footer") %>

@@ -1,0 +1,7 @@
+<%- include("partials/header") %>
+<div class="page-heading"><div><h1>Calculation history</h1><p>Your last 10 successful viewing plans.</p></div><a class="button secondary" href="/api/history.csv">Download CSV</a></div>
+<% if (!records.length) { %><div class="panel empty">No calculations yet. <a href="/calculator">Calculate watch time</a>.</div><% } %>
+<div class="show-grid">
+<% for (const record of records) { %><article class="show-card"><h2><%= record.input.episodes %> episodes</h2><p><%= record.result.hours %>h <%= record.result.minutes %>m · <%= record.result.days %> days</p><dl><div><dt>Finish</dt><dd><%= record.result.finishDate %></dd></div><div><dt>Category</dt><dd><%= record.result.category %></dd></div></dl><small><%= record.createdAt %></small></article><% } %>
+</div>
+<%- include("partials/footer") %>

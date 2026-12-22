@@ -1,0 +1,25 @@
+<%- include("partials/header") %>
+<div class="page-heading"><div><span class="kicker">ASSIGNMENT 1 FEATURE</span><h1>Binge time calculator</h1><p>Find out how long your next series will take.</p></div><a class="button secondary" href="/history">View history</a></div>
+<div class="columns">
+    <section class="panel">
+        <% if (message) { %><div class="error-box" role="alert"><strong><%= message %></strong><ul><% for (const error of Object.values(errors)) { %><li><%= error %></li><% } %></ul></div><% } %>
+        <form method="post" action="/calculator" class="entry-form">
+            <div><label for="episodes">Episodes</label><input type="number" name="episodes" id="episodes" min="1" max="10000" step="1" value="<%= values.episodes ?? '' %>" placeholder="24" required></div>
+            <div><label for="episodeLength">Episode length (min)</label><input type="number" name="episodeLength" id="episodeLength" min="1" max="600" step="1" value="<%= values.episodeLength ?? '' %>" placeholder="45" required></div>
+            <div><label for="hoursPerDay">Hours per day</label><input type="number" name="hoursPerDay" id="hoursPerDay" min="0.5" max="24" step="any" value="<%= values.hoursPerDay ?? '' %>" placeholder="3" required></div>
+            <div><label for="startDate">Start date</label><input type="date" name="startDate" id="startDate" min="1900-01-01" max="9400-12-31" value="<%= values.startDate ?? '' %>" required></div>
+            <button class="full" type="submit">Calculate watch time →</button>
+        </form>
+    </section>
+    <section class="panel">
+        <% if (result) { %>
+        <h2>Your watch plan</h2><dl>
+            <div><dt>Total time</dt><dd class="metric"><%= result.hours %>h <%= result.minutes %>m</dd></div>
+            <div><dt>Days needed</dt><dd class="metric"><%= result.days %></dd></div>
+            <div><dt>Finish date</dt><dd><%= result.finishDate %></dd></div>
+            <div><dt>Category</dt><dd><%= result.category %></dd></div>
+        </dl>
+        <% } else { %><h2>Viewing categories</h2><dl><div><dt>Weekend</dt><dd>1–2 days</dd></div><div><dt>Week</dt><dd>3–7 days</dd></div><div><dt>Long run</dt><dd>8+ days</dd></div></dl><p>Successful calculations are saved to your history.</p><% } %>
+    </section>
+</div>
+<%- include("partials/footer") %>
