@@ -1,0 +1,579 @@
+{
+  "info": {
+    "name": "WatchFlow \u2014 Assignment 3 (Variant 7)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order. Start the normal server at baseUrl and a second instance with invalid TVMAZE_BASE_URL at failureBaseUrl. The seed contains Interstellar and Breaking Bad. The collection creates and deletes a temporary show; its test review remains on Breaking Bad. TVMaze success requires internet."
+  },
+  "variable": [
+    {
+      "key": "createdId",
+      "value": ""
+    },
+    {
+      "key": "testTitle",
+      "value": ""
+    },
+    {
+      "key": "reviewAuthor",
+      "value": ""
+    },
+    {
+      "key": "seedId",
+      "value": "6586c112-e609-4931-832b-bf80481c8b69"
+    },
+    {
+      "key": "seriesId",
+      "value": "ae8fe03b-6c31-4db4-851a-b13ca05b5ac9"
+    },
+    {
+      "key": "missingId",
+      "value": "00000000-0000-4000-8000-000000000000"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 List shows with pagination and filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows?status=done&sort=year&order=desc&page=1&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.data).to.be.an(\"array\"); pm.expect(j.meta).to.include.keys(\"page\",\"limit\",\"total\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Read seeded show and related records",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/{{seedId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.id).to.be.a(\"string\"); pm.expect(j.title).to.be.a(\"string\"); pm.expect(j.genres).to.be.an(\"array\"); pm.expect(j.reviews).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Create temporary show",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/shows",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{testTitle}}\",\n  \"type\": \"movie\",\n  \"year\": 2024,\n  \"genres\": [\n    \"Drama\",\n    \"Mystery\"\n  ],\n  \"status\": \"plan\",\n  \"rating\": 8\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"testTitle\", \"Postman demo \" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.id).to.be.a(\"string\"); pm.expect(j.title).to.be.a(\"string\"); pm.expect(j.genres).to.be.an(\"array\"); });",
+              "pm.collectionVariables.set(\"createdId\", pm.response.json().id);",
+              "pm.test(\"Location\", () => pm.expect(pm.response.headers.get(\"Location\")).to.equal(\"/api/shows/\" + pm.collectionVariables.get(\"createdId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Duplicate show \u2014 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/shows",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{testTitle}}\",\n  \"type\": \"movie\",\n  \"year\": 2024,\n  \"genres\": [\n    \"Drama\",\n    \"Mystery\"\n  ],\n  \"status\": \"plan\",\n  \"rating\": 8\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Get created show",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.id).to.be.a(\"string\"); pm.expect(j.title).to.be.a(\"string\"); pm.expect(j.genres).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Update created show",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/shows/{{createdId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{testTitle}}\",\n  \"type\": \"movie\",\n  \"year\": 2024,\n  \"genres\": [\n    \"Drama\",\n    \"Mystery\"\n  ],\n  \"status\": \"done\",\n  \"rating\": 9\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.id).to.be.a(\"string\"); pm.expect(j.title).to.be.a(\"string\"); pm.expect(j.genres).to.be.an(\"array\"); pm.expect(j.status).to.equal(\"done\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Read reviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/{{seedId}}/reviews"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Create review on seeded series",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/shows/{{seriesId}}/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"author\": \"{{reviewAuthor}}\",\n  \"score\": 9,\n  \"text\": \"Postman integration review.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"reviewAuthor\",\"Postman \" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.id).to.be.a(\"string\"); pm.expect(j.score).to.equal(9); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Duplicate review \u2014 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/shows/{{seriesId}}/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"author\": \"{{reviewAuthor}}\",\n  \"score\": 9,\n  \"text\": \"Duplicate.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Delete unreferenced temporary show",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "pm.test(\"Response shape\", function () { pm.expect(pm.response.text()).to.equal(\"\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Missing show \u2014 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Invalid UUID \u2014 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/not-a-uuid"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Invalid body \u2014 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/shows",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{testTitle}}\",\n  \"type\": \"movie\",\n  \"year\": 2024,\n  \"genres\": [],\n  \"status\": \"plan\",\n  \"rating\": 99\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Delete referenced seeded show \u2014 409",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/{{seedId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Invalid limit \u2014 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows?limit=51"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Genre report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports/genres"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j).to.be.an(\"array\"); pm.expect(j[0]).to.include.keys(\"genre\",\"showCount\",\"completedCount\",\"averageRating\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Invalid report range \u2014 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports/genres?from=2026-12-31&to=2026-12-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 TVMaze lookup (network required)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/tvmaze?q=Breaking%20Bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.title).to.be.a(\"string\"); pm.expect(j.episodeCount).to.be.a(\"number\"); pm.expect(j.genres).to.be.an(\"array\"); pm.expect(Object.keys(j).length).to.be.at.most(10); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 TVMaze cached lookup",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/tvmaze?q=Breaking%20Bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.title).to.be.a(\"string\"); pm.expect(j.episodeCount).to.be.a(\"number\"); pm.expect(j.genres).to.be.an(\"array\"); pm.expect(Object.keys(j).length).to.be.at.most(10); pm.expect(pm.response.headers.get(\"X-Cache\")).to.equal(\"HIT\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Enriched show details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/shows/{{seriesId}}?include=external"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.id).to.be.a(\"string\"); pm.expect(j.title).to.be.a(\"string\"); pm.expect(j.genres).to.be.an(\"array\"); pm.expect(j.external.episodeCount).to.be.a(\"number\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Invalid external query \u2014 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/tvmaze?q=x"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Upstream failure \u2014 502 (second server)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{failureBaseUrl}}/api/external/tvmaze?q=Breaking%20Bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 502\", function () { pm.response.to.have.status(502); });",
+              "pm.test(\"Response shape\", function () { const j=pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); pm.expect(j.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

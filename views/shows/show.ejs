@@ -13,6 +13,17 @@
         <div><dt>Updated</dt><dd><%= item.updatedAt.slice(0, 10) %></dd></div>
         <div><dt>ID</dt><dd class="mono"><%= item.id %></dd></div>
     </dl>
+    <% if (item.type === "series") { %>
+    <p><a href="/api/shows/<%= item.id %>?include=external" target="_blank" rel="noopener">View TVMaze information (JSON)</a></p>
+    <% } %>
     <form method="post" action="/shows/<%= item.id %>/delete" data-confirm="Remove this show from your watchlist?"><button class="danger" type="submit">Delete show</button></form>
+</section>
+<section class="panel" style="margin-top: 1rem">
+    <h2>Reviews (<%= item.reviews.length %>)</h2>
+    <% if (!item.reviews.length) { %><p>No reviews yet.</p><% } %>
+    <% for (const review of item.reviews) { %>
+        <article class="review"><strong><%= review.author %> · <%= review.score %>/10</strong><p><%= review.text %></p></article>
+    <% } %>
+    <% if (item.reviews.length) { %><p>Shows with reviews cannot be deleted.</p><% } %>
 </section>
 <%- include("../partials/footer") %>

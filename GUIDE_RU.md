@@ -1,81 +1,110 @@
-# WatchFlow A2 — Как запустить и сдать
+# Assignment 3 — как запустить и защитить
 
-## Быстрый запуск отдельной копии
+## 1. Установка PostgreSQL (Windows)
 
-1. Распакуй архив. Открой папку wt2-7-tabynbay (в ней есть package.json) в VS Code.
-2. В lib/student.js уже указаны имя и Student ID из твоей прошлой настройки A1. Проверь их.
-3. В PowerShell выполни:
+Если PostgreSQL ещё нет: https://www.postgresql.org/download/windows/
+Установи PostgreSQL Server и pgAdmin 4. Запомни пароль пользователя postgres. Оставь порт 5432.
+Открой pgAdmin 4 → Servers → PostgreSQL (введи свой пароль) → Databases → правой кнопкой → Create → Database → название watchflow → Save.
+
+## 2. Запуск в VS Code
+
+Распакуй ZIP. В VS Code: File → Open Folder → выбери папку, где видны package.json, app.js, db и server.js.
+Открой Terminal → New Terminal. Выполняй по одной команде:
 
 ```powershell
 npm.cmd ci
-node seed.js
-npm.cmd test
+Copy-Item .env.example .env
+```
+
+Открой файл .env слева. Вместо YOUR_PASSWORD напиши свой настоящий пароль от PostgreSQL (если в пароле специальные символы, используй URL encoding). Не отправляй этот файл на GitHub.
+
+```powershell
+npm.cmd run db:setup
 npm.cmd start
 ```
 
-Открой http://localhost:3000 (сервер должен работать).
+Появится WatchFlow is running at http://localhost:3000. Не закрывай терминал. В браузере открой http://localhost:3000/shows.
 
-## Демонстрация на защите
+Если ошибка ECONNREFUSED 5432 — запусти PostgreSQL Server. Если password authentication failed — проверь .env и пароль. Если database does not exist — создай watchflow. Если в Postman ECONNREFUSED 3000 — сервер Node.js не запущен.
 
-1. / — главная.
-2. /shows — каталог с 10 начальными записями. Выбери статус done, сортировку rating и order descending.
-3. Add a show — добавь фильм, проверь сообщение после редиректа. Открой Edit, измени статус или рейтинг. Delete show — подтверди удаление только тестовой записи.
-4. Покажи неверные данные через POST /shows в Postman: Body → x-www-form-urlencoded: title=Example movie, type=movie, year=190, genres=Drama, status=plan, rating=8. Ответ 400, форма содержит ошибку года.
-5. Создай дубликат Interstellar (movie, 2014) — получишь 409.
-6. Для XSS-теста создай запись с названием <script>alert(1)</script> и покажи, что текст выводится без выполнения скрипта. После проверки удали запись.
-7. GET http://localhost:3000/api/shows — 200 JSON. GET http://localhost:3000/api/shows?sort=bad — 400. GET http://localhost:3000/api/shows/missing — 404.
-8. /calculator — работает старый калькулятор A1. Введи 24, 45, 3 и дату — 18 часов / 6 дней.
-9. В другом терминале запусти npm.cmd test.
-10. Покажи server.js, app.js, routes, controllers, services, models, middlewares, views.
+## 3. Что показать в Postman
 
-Короткое объяснение на английском:
+В Postman нажми Import, выбери оба JSON файла из папки postman. Справа выбери окружение WatchFlow A3 Local. Отправляй запросы по порядку в коллекции.
 
-WatchFlow is my movie and TV watchlist. In Assignment 2, I migrated the project to Express 5 and EJS. I use MVC with a service layer and JSON repository. Users can create, view, edit, delete, search, filter and sort shows. A shared validator checks user input. The service prevents duplicate shows. My error handler returns HTML or JSON. The original calculator still works.
+Для быстрой защиты:
+- GET http://localhost:3000/api/shows — список, data и meta.
+- GET http://localhost:3000/api/shows/6586c112-e609-4931-832b-bf80481c8b69 — Interstellar, genres и reviews.
+- POST /api/shows — создай запись через запрос 03, статус 201.
+- PUT /api/shows/:id — обновление (запрос 06).
+- DELETE /api/shows/:id — удаление (запрос 10), 204.
+- GET /api/shows/not-a-uuid — 400.
+- GET /api/shows/00000000-0000-4000-8000-000000000000 — 404.
+- DELETE /api/shows/6586c112-e609-4931-832b-bf80481c8b69 — 409 (есть отзывы).
+- GET http://localhost:3000/api/reports/genres — отчёт.
+- GET http://localhost:3000/api/external/tvmaze?q=Breaking%20Bad — данные TVMaze. Нажми Send дважды, в Headers ответа покажи X-Cache MISS, затем HIT (если первый уже был в кэше, перезапусти сервер).
 
-## Важно: A2 нужно добавить в тот же GitHub-репозиторий
+Запросы 18–20 требуют доступ к TVMaze. Для запроса 22 отдельно запусти вторую копию сервера в новом терминале:
+```powershell
+$env:PORT="3001"
+$env:TVMAZE_BASE_URL="http://127.0.0.1:1"
+npm.cmd start
+```
+Запрос 22 использует этот порт и должен вернуть 502.
 
-Не создавай новый GitHub-репозиторий. Работа должна продолжаться в старой папке, где находится .git. Сохрани старые Student ID и историю, не копируй поверх них исходные lib/student.js и data/history.json из архива. Сохрани скриншоты A1 из docs/; новые скриншоты находятся в docs/a2/ (сделаны до переноса настоящего Student ID; при необходимости обнови на своём компьютере).
+## 4. Тесты и транзакция
 
-В старом проекте останови сервер. Проверь, нет ли несохранённых изменений, и выполни:
+В новом терминале (первый сервер можно оставить запущенным):
+```powershell
+npm.cmd test
+npm.cmd run demo:rollback
+```
+Команда rollback специально пытается записать слишком длинный жанр, получает CHECK violation и выводит нули: новая запись и новый жанр не сохранились.
+
+## 5. GitHub
+
+Используй прежний репозиторий wt2-7-tabynbay. Не создавай новый репозиторий и не заменяй историю.
+Для подготовленных коммитов скачай отдельный файл WatchFlow_A3_commits.patch. Сохрани его в Downloads. В VS Code открой именно старый Git-репозиторий (папка wt2-7-tabynbay, не её родитель), где опубликован A2. Выполни:
 
 ```powershell
 git status
 git switch main
 git pull origin main
-git switch -c a2
+git switch -c a3
+git am --keep-cr --3way "$HOME\Downloads\WatchFlow_A3_commits.patch"
 ```
 
-Скопируй файлы и папки A2 поверх старого проекта с указанными исключениями. Удали устаревшие public/index.html и public/style.css (теперь используются EJS и public/css/style.css). Не удаляй .git. Запусти команды установки, тестов и сервера из первого раздела.
+Перед git switch убедись, что git status показывает чистое рабочее дерево. Если есть личные изменения, сохрани их отдельно или закоммить подходящие изменения; не удаляй их. Если git am сообщает конфликт — остановись, сохрани вывод и попроси помощь; можно отменить незавершённое применение с git am --abort. Не используй force push.
 
-## Git: примеры логических групп коммитов
-
-Делай реальные изменения и проверки постепенно. Следующий список — пример того, как разделить работу, а не выдуманная история уже выполненных коммитов.
-
-1. package.json и package-lock.json — Configure Express and EJS
-2. data/shows.json, models/, schemas/, lib/errors.js — Add show model and repository
-3. services/ — Implement show business rules and list options
-4. middlewares/ — Add validation and error middleware
-5. controllers/, routes/ — Add CRUD and API routes
-6. app.js, server.js, lib/storage.js — Configure application and preserve calculator
-7. views/, public/ — Add responsive EJS views
-8. tests/ — Add integration and validator tests
-9. README.md, AI_USAGE.md, GUIDE_RU.md, docs/, .gitignore — Document and verify A2
-
-После проверок:
-
+Проверь содержимое файлов и историю (git log --oneline), установи зависимости, настрой свой .env и проверь проект по шагам 2–4. Заполни AI_USAGE.md своими реальными действиями, сохрани и закоммить:
 ```powershell
-git status
-git push -u origin a2
+git add AI_USAGE.md
+git commit -m "Document student verification"
+git push -u origin a3
 ```
 
-На GitHub создай Pull Request base main ← compare a2. После проверки объедини обычным Merge pull request. Затем:
-
+Открой https://github.com/nurdaulettabynbai-ops/wt2-7-tabynbay → Compare & pull request → base main, compare a3 → Create pull request → Merge pull request → Confirm merge. Затем:
 ```powershell
 git switch main
 git pull origin main
-git tag a2-final
-git push origin a2-final
-git archive --format=zip --output=../WatchFlow_A2_Tabynbay_Nurdaulet_Final.zip a2-final
+git tag a3-final
+git push origin a3-final
+git archive --format=zip --output=../WatchFlow_A3_Final.zip a3-final
 ```
 
-Загрузи в LMS ссылку на существующий GitHub-репозиторий, тег a2-final и финальный ZIP. Не публикуй пароли, секреты и лишние персональные данные.
+В LMS отправь старую ссылку репозитория, tag a3-final и новый ZIP из родительской папки. В ZIP не должно быть node_modules или .env. Patch предназначен только для применения в Git, не для сдачи вместо проекта.
+
+## 6. Краткая защита (EN / RU)
+
+**EN:** WatchFlow is a movie and TV watchlist. In Assignment 3, PostgreSQL replaces JSON storage for the watchlist. Shows and genres have a many-to-many relationship; shows and reviews have a one-to-many relationship. The API supports CRUD, search, pagination, reviews and a genre report. I use parameterized SQL queries to prevent SQL injection. A transaction saves the show and its genres together; if one statement fails, it rolls back. The server uses TVMaze for external information and caches successful responses for ten minutes.
+
+**RU:** WatchFlow — список фильмов и сериалов. В третьем задании PostgreSQL заменяет JSON-хранилище списка просмотров. Фильмы и жанры связаны «многие ко многим», фильмы и отзывы — «один ко многим». API поддерживает CRUD, поиск, пагинацию, отзывы и отчёт по жанрам. Параметры SQL защищают от SQL-инъекций. Транзакция сохраняет фильм и его жанры вместе, а при ошибке отменяет изменения. Сервер получает внешние данные от TVMaze и кэширует успешные ответы на десять минут.
+
+### Возможные вопросы
+- PK — уникальный идентификатор строки. FK — ссылка на PK другой таблицы. UNIQUE запрещает дубликаты.
+- M:N — промежуточная таблица show_genres. 1:N — один show может иметь много reviews.
+- CASCADE удаляет связанные строки; RESTRICT запрещает удаление; SET NULL сохраняет дочернюю строку без ссылки.
+- ACID: Atomicity, Consistency, Isolation, Durability — атомарность, согласованность, изоляция, долговечность.
+- LEFT JOIN сохраняет строки слева даже без совпадения; INNER JOIN только совпадающие строки.
+- Индекс ускоряет подходящие запросы, но занимает место и увеличивает стоимость изменений.
+- 502 — внешний сервер недоступен/вернул некорректный ответ; 504 — превышен таймаут.
+- Покажи db/schema.sql, models/shows.repository.js, services/tvmaze.client.js, models/reports.repository.js и Postman.
