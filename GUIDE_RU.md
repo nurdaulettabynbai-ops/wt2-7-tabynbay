@@ -70,7 +70,7 @@ git status
 git switch main
 git pull origin main
 git switch -c a3
-git am --3way "$HOME\Downloads\WatchFlow_A3_commits.patch"
+git am --keep-cr --3way "$HOME\Downloads\WatchFlow_A3_commits.patch"
 ```
 
 Перед git switch убедись, что git status показывает чистое рабочее дерево. Если есть личные изменения, сохрани их отдельно или закоммить подходящие изменения; не удаляй их. Если git am сообщает конфликт — остановись, сохрани вывод и попроси помощь; можно отменить незавершённое применение с git am --abort. Не используй force push.
