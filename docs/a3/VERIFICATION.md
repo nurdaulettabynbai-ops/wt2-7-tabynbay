@@ -10,3 +10,4 @@ Tests were executed by ChatGPT against a real temporary PostgreSQL 19 beta insta
 - Separate real TVMaze lookup of Breaking Bad: HTTP 200; premiereYear 2008; episodeCount 62. Network availability and timing may differ at defense.
 - SIGTERM: server printed "Database pool closed."
 - The Git patch was verified by applying its commits to an unchanged A2 baseline with CRLF preserved (`git am --keep-cr --3way`).
+- Postman collection executed using Newman with both local server instances and the real TVMaze endpoint: 22 requests, 45 assertions, 0 failures. First TVMaze call ~4 s; cached call ~3 ms. This is an observed preparation-environment result, not a guaranteed speed on every network.
