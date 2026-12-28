@@ -1,13 +1,8 @@
-const { randomUUID } = require("node:crypto");
 const repository = require("../models/shows.repository");
 const { STATUSES, TYPES } = require("../schemas/show.schema");
 const { AppError } = require("../lib/errors");
 
 const SORT_FIELDS = ["title", "year", "rating", "createdAt"];
-
-function normalize(text) {
-    return text.trim().toLowerCase();
-}
 
 function getOptions(query = {}, paginate = true) {
     const q = query.q ?? "";
@@ -24,74 +19,46 @@ function getOptions(query = {}, paginate = true) {
     if (!SORT_FIELDS.includes(sort)) errors.sort = "Invalid sort field.";
     if (!["asc", "desc"].includes(order)) errors.order = "Order must be asc or desc.";
     if (typeof rawPage !== "string" || !/^\d+$/.test(rawPage) || !Number.isSafeInteger(Number(rawPage)) || Number(rawPage) < 1) errors.page = "Page must be a positive integer.";
-    if (typeof rawLimit !== "string" || !/^\d+$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 100) errors.limit = "Limit must be between 1 and 100.";
+    if (typeof rawLimit !== "string" || !/^\d+$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) errors.limit = "Limit must be between 1 and 50.";
     if (Object.keys(errors).length) throw new AppError("ValidationError", "Invalid list options.", errors);
-    return { q: q.trim(), status, type, sort, order, page: Number(rawPage), limit: Number(rawLimit), paginate: paginate || query.page !== undefined || query.limit !== undefined };
+    return { q: q.trim(), status, type, sort, order, page: Number(rawPage), limit: Number(rawLimit), clampPage: paginate };
 }
 
-async function list(query, paginate = true) {
-    const options = getOptions(query, paginate);
-    let items = await repository.findAll();
-    items = items.filter(item => {
-        const text = [item.title, item.type, item.status, ...item.genres].join(" ").toLowerCase();
-        return text.includes(options.q.toLowerCase()) && (!options.status || item.status === options.status) && (!options.type || item.type === options.type);
-    });
-    items.sort((a, b) => {
-        const x = a[options.sort];
-        const y = b[options.sort];
-        if (x == null && y != null) return 1;
-        if (y == null && x != null) return -1;
-        const comparison = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""));
-        return (options.order === "asc" ? comparison : -comparison) || a.id.localeCompare(b.id);
-    });
-    const total = items.length;
-    const pages = Math.max(1, Math.ceil(total / options.limit));
-    if (options.paginate) {
-        options.page = Math.min(options.page, pages);
-        items = items.slice((options.page - 1) * options.limit, options.page * options.limit);
-    }
+async function list(query, clampPage = true) {
+    const options = getOptions(query, clampPage);
+    const { items, total, pages, page } = await repository.list(options);
+    options.page = page;
     return { items, options, total, pages };
 }
 
-async function findById(id) {
-    const record = (await repository.findAll()).find(item => item.id === id);
+function validateId(id) {
+    if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        throw new AppError("ValidationError", "Invalid show ID (expected UUID).");
+    }
+}
+
+function requireRecord(record) {
     if (!record) throw new AppError("NotFound", "This show was not found.");
     return record;
 }
 
-function ensureUnique(records, input, ignoreId) {
-    if (records.some(item => item.id !== ignoreId && normalize(item.title) === normalize(input.title) && item.type === input.type && item.year === input.year)) {
-        throw new AppError("Conflict", "A show with this title, type and release year already exists.", { title: "This show is already in your watchlist." });
-    }
+async function findById(id) {
+    validateId(id);
+    return requireRecord(await repository.findById(id));
 }
 
 function create(input) {
-    return repository.mutate(records => {
-        ensureUnique(records, input);
-        const now = new Date().toISOString();
-        const record = { id: randomUUID(), ...input, createdAt: now, updatedAt: now };
-        records.push(record);
-        return record;
-    });
+    return repository.create(input);
 }
 
-function update(id, input) {
-    return repository.mutate(records => {
-        const index = records.findIndex(item => item.id === id);
-        if (index < 0) throw new AppError("NotFound", "This show was not found.");
-        ensureUnique(records, input, id);
-        const record = { ...records[index], ...input, updatedAt: new Date().toISOString() };
-        records[index] = record;
-        return record;
-    });
+async function update(id, input) {
+    validateId(id);
+    return requireRecord(await repository.update(id, input));
 }
 
-function remove(id) {
-    return repository.mutate(records => {
-        const index = records.findIndex(item => item.id === id);
-        if (index < 0) throw new AppError("NotFound", "This show was not found.");
-        records.splice(index, 1);
-    });
+async function remove(id) {
+    validateId(id);
+    requireRecord(await repository.remove(id));
 }
 
-module.exports = { list, findById, create, update, remove };
+module.exports = { list, findById, create, update, remove, validateId };
