@@ -100,7 +100,7 @@ Review body:
 
 A2 HTML pages: /, /shows, /shows/new, /shows/:id, /shows/:id/edit, /calculator, /history, /about. A1 APIs /api/calculate, /api/history and /api/history.csv remain.
 
-Errors: 400 (validation, bad UUID, DB CHECK/unknown reference), 404 (missing valid UUID or missing TVMaze show), 409 (duplicate or restricted deletion), 413 (body too large), 502 (upstream unavailable or invalid response), 504 (upstream timeout), 500 (unexpected internal error). PostgreSQL codes 23505, 23503, 23514, 22P02 and 23502 are mapped by the centralized error handler; raw database error details are logged server-side, not returned.
+Errors: 400 (validation, bad UUID, DB CHECK/unknown reference), 404 (missing valid UUID or missing TVMaze show), 409 (duplicate or restricted deletion), 413 (body too large), 502 (upstream unavailable or invalid response), 504 (upstream timeout), 500 (unexpected internal error). PostgreSQL codes 23505, 23503, 23001 (RESTRICT), 23514, 22P02 and 23502 are mapped by the centralized error handler; raw database error details are logged server-side, not returned.
 
 ## Transaction
 

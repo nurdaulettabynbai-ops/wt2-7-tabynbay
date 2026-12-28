@@ -6,7 +6,7 @@ function errorHandler(err, req, res, next) {
     let code = err.code;
     let message = err.message;
     let errors = err.details || {};
-    if (["23505", "23503", "23514", "22P02", "23502"].includes(code)) {
+    if (["23505", "23503", "23001", "23514", "22P02", "23502"].includes(code)) {
         console.error("PostgreSQL rejected query:", err.code, err.message);
         errors = {};
         if (code === "23505") {
@@ -16,7 +16,7 @@ function errorHandler(err, req, res, next) {
                 message = "This show is already in your watchlist.";
                 errors.title = message;
             }
-        } else if (code === "23503" && (req.method === "DELETE" || req.path.endsWith("/delete"))) {
+        } else if (["23503", "23001"].includes(code) && (req.method === "DELETE" || req.path.endsWith("/delete"))) {
             code = "Conflict";
             message = "Cannot delete this show while reviews reference it.";
         } else {
